@@ -1375,6 +1375,13 @@ export class CRTScreenScene {
         this.applyDisplayMode();
     }
 
+    markContentDirty(): void {
+        if (!this.contentSource) {
+            return;
+        }
+        this.contentDirty = true;
+    }
+
     setPixelBuffer(buffer: Float32Array): void {
         if (!this.targetColorArray) return;
         if (buffer.length !== this.targetColorArray.length) {

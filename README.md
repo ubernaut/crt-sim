@@ -97,3 +97,70 @@ const loop = (time: number) => {
 };
 requestAnimationFrame(loop);
 ```
+
+## DOM shader viewport (CRT + custom shaders)
+
+`crt-runner/src/DomShaderViewport.ts` provides a DOM capture pipeline and a
+viewport renderer abstraction. Add the `.crt-viewport` class to any element,
+then call `initCrtViewports()` to render that element through the CRT.
+
+HTML:
+
+```html
+<div class="crt-viewport">
+  <div class="content">
+    <h2>Status</h2>
+    <p>Any HTML content can live here.</p>
+  </div>
+</div>
+```
+
+TypeScript:
+
+```ts
+import { initCrtViewports } from './DomShaderViewport';
+
+initCrtViewports();
+```
+
+To drive a custom shader instead of the CRT, supply a renderer:
+
+```ts
+import {
+  DomShaderViewport,
+  WebGLShaderViewportRenderer
+} from './DomShaderViewport';
+
+const fragmentShader = `
+uniform sampler2D uTexture;
+uniform vec2 uResolution;
+uniform float uTime;
+varying vec2 vUv;
+
+void main() {
+  vec2 uv = vUv;
+  uv.y += sin(uv.x * 20.0 + uTime * 2.0) * 0.01;
+  gl_FragColor = texture2D(uTexture, uv);
+}
+`;
+
+const element = document.querySelector<HTMLElement>('.crt-viewport');
+if (element) {
+  const renderer = new WebGLShaderViewportRenderer({ fragmentShader });
+  const viewport = new DomShaderViewport(element, {
+    rendererFactory: () => renderer
+  });
+  viewport.start();
+}
+```
+
+Notes:
+
+- DOM capture uses `html2canvas`, which avoids the `foreignObject` security
+  limitations but still cannot include cross-origin images without CORS.
+- Canvas/video contents are not captured unless they render to standard DOM
+  elements (for example, a poster image).
+- The viewport uses a canvas overlay and clips to the parent element using its
+  border radius and overflow settings.
+- `WebGLShaderViewportRenderer` supplies `uTexture`, `uResolution`, `uTime`,
+  and `vUv` to custom shaders.

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-webtui-theme="catppuccin-macchiato">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
@@ -7,18 +7,7 @@
     <title>crt-runner</title>
   </head>
   <body>
-    <canvas id="app"></canvas>
-    <div id="quality-controls" role="group" aria-label="Quality">
-      <div class="quality-label">Quality</div>
-      <div class="quality-buttons">
-        <button type="button" data-quality="low" aria-pressed="false">Low</button>
-        <button type="button" data-quality="medium" aria-pressed="false">Mid</button>
-        <button type="button" data-quality="high" aria-pressed="false">High</button>
-      </div>
-      <button type="button" id="keyboard-toggle" class="quality-toggle" aria-pressed="false">
-        Keyboard Off
-      </button>
-    </div>
+    <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
